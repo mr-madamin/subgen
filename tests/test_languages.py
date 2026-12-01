@@ -130,3 +130,14 @@ def test_pick_track_no_tracks():
     tracks = []
     with pytest.raises(TrackError):
         pick_track(tracks, None)
+
+
+def test_pick_track_unknown_lang_raises():
+    tracks = [_track(1)]
+    with pytest.raises(TrackError, match="unknown language"):
+        pick_track(tracks, "xx")
+
+
+def test_pick_track_match_with_normalized_lang():
+    tracks = [_track(1, None, "Español"), _track(2, "eng")]
+    assert pick_track(tracks, "ES") == tracks[0]
