@@ -6,8 +6,9 @@ Pipeline: **FFmpeg** (pick + extract the audio track) → **`faster-whisper`**
 (transcribe) → **wav2vec2 forced alignment** (exact word timings) →
 subtitle-friendly `.srt`.
 
-> **Status:** 🚧 Early build. Milestone 1 (skeleton) first. The commands below are
-> the planned interface and will light up as the milestones land.
+> **Status:** 🚧 Early build — milestone 5 of 12 (language & track selection).
+> Transcription works end to end; cue splitting, timing alignment and batch
+> processing are still to come. See [PLAN.md](PLAN.md) for the roadmap.
 
 ## Setup (once)
 
@@ -19,31 +20,47 @@ uv sync
 
 ## Use
 
-```
-uv run subtitle movie.mkv                         # writes movie.<lang>.srt next to the video
-uv run subtitle *.mkv *.avi                       # batch; models load once
-uv run subtitle movie.mkv --lang es               # force the audio language (default: auto-detect)
-uv run subtitle movie.mkv --track 2               # force audio track by absolute stream index (see `tracks`)
-uv run subtitle movie.mkv --prompt "Almodóvar, Pepa, Lucía"   # name/slang hints
-uv run subtitle movie.mkv --model large-v3        # bigger model, slower, more accurate
-```
+### Works now
 
-Inspecting a file's audio tracks:
+List a file's audio tracks:
 
 ```
-uv run subtitle tracks movie.mkv                  # list audio tracks (index, language, title)
+uv run subtitle tracks movie.mkv                  # index, language tag, codec, channels, title
 ```
 
-Translating finished subtitles (later milestone):
+Extract one audio track as 16 kHz mono WAV (what the speech models expect):
 
 ```
-uv run subtitle translate movie.es.srt --to en    # LLM translation, cue-for-cue
+uv run subtitle extract movie.mkv --track 2 -o movie.wav
 ```
 
-The audio track is chosen by its language tag (or `--track`); the language is
-auto-detected unless you pass `--lang`. Lines follow subtitle conventions:
-≤42 chars/line, ≤2 lines, ≤6 s, split on pauses and sentence ends. Finish with a
-manual pass in a subtitle editor (Subtitle Edit, Aegisub) to fix words/timings.
+`--track` is the **absolute stream index** shown by `tracks` (index 0 is usually
+the video stream, not the first audio track).
+
+Transcribe to `.srt`:
+
+```
+uv run subtitle transcribe movie.mkv                  # writes movie.<lang>.srt next to the video
+uv run subtitle transcribe movie.mkv --lang es        # force the language (default: auto-detect)
+uv run subtitle transcribe movie.mkv --model large-v3 # bigger model, slower, more accurate
+```
+
+The first run downloads the Whisper model (~500 MB for `small`) to a local cache.
+Output is currently one cue per Whisper segment — readable, but not yet shaped
+to subtitle conventions.
+
+### Planned
+
+| Feature | Milestone |
+|---|---|
+| Pick the audio track by `--lang` (tag, then title) instead of only `--track` | M5 |
+| Proper cues: ≤42 chars/line, ≤2 lines, ≤6 s, split on pauses and sentence ends | M6 |
+| Frame-accurate word timings (wav2vec2 forced alignment) | M8 |
+| Batch (`*.mkv`), `--prompt` name hints, skip silence, filter hallucinations | M9 |
+| `subtitle translate movie.es.srt --to en` (LLM, cue-for-cue) | M11 |
+
+Either way, finish with a manual pass in a subtitle editor (Subtitle Edit,
+Aegisub) to fix words and timings.
 
 ## Notes
 
