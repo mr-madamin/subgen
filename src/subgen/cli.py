@@ -49,7 +49,8 @@ def main() -> None:
     p_extract = sub.add_parser("extract", help="extract 16 kHz mono WAV")
     p_extract.add_argument("video")
     p_extract.add_argument("-o", "--out", required=True)
-    p_extract.add_argument("--track", type=int, required=True)
+    p_extract.add_argument("--track", type=int)
+    p_extract.add_argument("--lang", type=str)
     p_extract.set_defaults(func=cmd_extract)
 
     p_tx = sub.add_parser("transcribe", help="transcribe to .srt")
