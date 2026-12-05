@@ -53,14 +53,21 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_tracks = sub.add_parser("tracks", help="list audio tracks")
-    p_tracks.add_argument("video")
+    p_tracks.add_argument("video", help="input video file")
     p_tracks.set_defaults(func=cmd_tracks)
 
     p_extract = sub.add_parser("extract", help="extract 16 kHz mono WAV")
     p_extract.add_argument("video")
-    p_extract.add_argument("-o", "--out", required=True)
-    p_extract.add_argument("--track", type=int)
-    p_extract.add_argument("--lang")
+    p_extract.add_argument("-o", "--out", required=True, help="output .wav path")
+    p_extract.add_argument(
+        "--track",
+        type=int,
+        help="absolute stream index from `tracks`; overrides --lang",
+    )
+    p_extract.add_argument(
+        "--lang",
+        help="pick the track by language (en, es, ...); default: first audio track",
+    )
     p_extract.set_defaults(func=cmd_extract)
 
     p_tx = sub.add_parser("transcribe", help="transcribe to .srt")
