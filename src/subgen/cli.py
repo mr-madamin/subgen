@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from .audio import extract_audio, probe_tracks
+from .languages import TrackError, pick_track
 from .srt import write_srt
 from .transcribe import transcribe
 
@@ -17,12 +18,21 @@ def cmd_tracks(args):
 
 def cmd_extract(args):
     tracks = probe_tracks(args.video)
-    indices = {t.index for t in tracks}
-    if args.track not in indices:
-        raise SystemExit(
-            f"track {args.track} is not an audio stream; available: {sorted(indices)}"
-        )
-    out = extract_audio(args.video, args.out, args.track)
+    if args.track is not None:
+        indices = {t.index for t in tracks}
+        if args.track not in indices:
+            raise SystemExit(
+                f"track {args.track} is not an audio stream; available: {sorted(indices)}"
+            )
+        index = args.track
+    else:
+        try:
+            track = pick_track(tracks, args.lang)
+        except TrackError as e:
+            raise SystemExit(str(e))
+        print(f"using track {track.index} ({track.language or 'und'})")
+        index = track.index
+    out = extract_audio(args.video, args.out, index)
     print(f"wrote {out}")
 
 
@@ -50,7 +60,7 @@ def main() -> None:
     p_extract.add_argument("video")
     p_extract.add_argument("-o", "--out", required=True)
     p_extract.add_argument("--track", type=int)
-    p_extract.add_argument("--lang", type=str)
+    p_extract.add_argument("--lang")
     p_extract.set_defaults(func=cmd_extract)
 
     p_tx = sub.add_parser("transcribe", help="transcribe to .srt")
