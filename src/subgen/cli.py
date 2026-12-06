@@ -42,13 +42,23 @@ def cmd_transcribe(args):
     if args.lang != "auto" and lang is None:
         raise SystemExit(f"unknown language {args.lang!r}")
     tracks = probe_tracks(args.video)
-    try:
-        track = pick_track(tracks, lang)
-    except TrackError as e:
-        raise SystemExit(str(e))
+    if args.track is not None:
+        indices = {t.index for t in tracks}
+        if args.track not in indices:
+            raise SystemExit(
+                f"track {args.track} is not an audio stream; available: {sorted(indices)}"
+            )
+        index = args.track
+    else:
+        try:
+            track = pick_track(tracks, lang)
+        except TrackError as e:
+            raise SystemExit(str(e))
+        print(f"using track {track.index} ({track.language or 'und'})")
+        index = track.index
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "audio.wav"
-        extract_audio(args.video, wav, track.index)
+        extract_audio(args.video, wav, index)
         cues, detected = transcribe(wav, lang=lang, model_name=args.model)
         out = Path(args.video).with_suffix("")
         out = out.with_name(f"{out.name}.{detected}.srt")
@@ -83,6 +93,11 @@ def main() -> None:
 
     p_tx = sub.add_parser("transcribe", help="transcribe to .srt")
     p_tx.add_argument("video")
+    p_tx.add_argument(
+        "--track",
+        type=int,
+        help="absolute stream index from `tracks`; overrides --lang for track choice",
+    )
     p_tx.add_argument("--lang", default="auto", help="auto | en | es | …")
     p_tx.add_argument("--model", default="small", help="small | large-v3 | …")
     p_tx.set_defaults(func=cmd_transcribe)
