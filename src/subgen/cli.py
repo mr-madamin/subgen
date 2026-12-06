@@ -1,8 +1,9 @@
 import argparse
+import tempfile
 from pathlib import Path
 
 from .audio import extract_audio, probe_tracks
-from .languages import TrackError, pick_track
+from .languages import TrackError, normalize, pick_track
 from .srt import write_srt
 from .transcribe import transcribe
 
@@ -37,10 +38,20 @@ def cmd_extract(args):
 
 
 def cmd_transcribe(args):
-    lang = None if args.lang == "auto" else args.lang
-    cues, detected = transcribe(args.video, lang=lang, model_name=args.model)
-    out = Path(args.video).with_suffix("")
-    out = out.with_name(f"{out.name}.{detected}.srt")
+    lang = None if args.lang == "auto" else normalize(args.lang)
+    if args.lang != "auto" and lang is None:
+        raise SystemExit(f"unknown language {args.lang!r}")
+    tracks = probe_tracks(args.video)
+    try:
+        track = pick_track(tracks, lang)
+    except TrackError as e:
+        raise SystemExit(str(e))
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / "audio.wav"
+        extract_audio(args.video, wav, track.index)
+        cues, detected = transcribe(wav, lang=lang, model_name=args.model)
+        out = Path(args.video).with_suffix("")
+        out = out.with_name(f"{out.name}.{detected}.srt")
     write_srt(cues, out)
     print(f"wrote {out} ({len(cues)} cues, {detected})")
 
