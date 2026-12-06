@@ -17,22 +17,26 @@ def cmd_tracks(args):
         )
 
 
-def cmd_extract(args):
-    tracks = probe_tracks(args.video)
-    if args.track is not None:
+def _choose_track(tracks, track_arg, lang) -> int:
+    if track_arg is not None:
         indices = {t.index for t in tracks}
-        if args.track not in indices:
+        if track_arg not in indices:
             raise SystemExit(
-                f"track {args.track} is not an audio stream; available: {sorted(indices)}"
+                f"track {track_arg} is not an audio stream; available: {sorted(indices)}"
             )
-        index = args.track
+        return track_arg
     else:
         try:
-            track = pick_track(tracks, args.lang)
+            track = pick_track(tracks, lang)
         except TrackError as e:
             raise SystemExit(str(e))
         print(f"using track {track.index} ({track.language or 'und'})")
-        index = track.index
+        return track.index
+
+
+def cmd_extract(args):
+    tracks = probe_tracks(args.video)
+    index = _choose_track(tracks, args.track, args.lang)
     out = extract_audio(args.video, args.out, index)
     print(f"wrote {out}")
 
@@ -42,20 +46,7 @@ def cmd_transcribe(args):
     if args.lang != "auto" and lang is None:
         raise SystemExit(f"unknown language {args.lang!r}")
     tracks = probe_tracks(args.video)
-    if args.track is not None:
-        indices = {t.index for t in tracks}
-        if args.track not in indices:
-            raise SystemExit(
-                f"track {args.track} is not an audio stream; available: {sorted(indices)}"
-            )
-        index = args.track
-    else:
-        try:
-            track = pick_track(tracks, lang)
-        except TrackError as e:
-            raise SystemExit(str(e))
-        print(f"using track {track.index} ({track.language or 'und'})")
-        index = track.index
+    index = _choose_track(tracks, args.track, lang)
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "audio.wav"
         extract_audio(args.video, wav, index)
