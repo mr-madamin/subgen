@@ -6,7 +6,7 @@ Pipeline: **FFmpeg** (pick + extract the audio track) → **`faster-whisper`**
 (transcribe) → **wav2vec2 forced alignment** (exact word timings) →
 subtitle-friendly `.srt`.
 
-> **Status:** 🚧 Early build — milestone 5 of 12 (language & track selection).
+> **Status:** 🚧 Early build — milestone 6 of 12 (proper subtitle cues).
 > Transcription works end to end; cue splitting, timing alignment and batch
 > processing are still to come. See [PLAN.md](PLAN.md) for the roadmap.
 
@@ -31,19 +31,27 @@ uv run subtitle tracks movie.mkv                  # index, language tag, codec, 
 Extract one audio track as 16 kHz mono WAV (what the speech models expect):
 
 ```
-uv run subtitle extract movie.mkv --track 2 -o movie.wav
+uv run subtitle extract movie.mkv -o movie.wav              # first audio track
+uv run subtitle extract movie.mkv -o movie.wav --lang es    # the Spanish track
+uv run subtitle extract movie.mkv -o movie.wav --track 2    # a specific track
 ```
-
-`--track` is the **absolute stream index** shown by `tracks` (index 0 is usually
-the video stream, not the first audio track).
 
 Transcribe to `.srt`:
 
 ```
-uv run subtitle transcribe movie.mkv                  # writes movie.<lang>.srt next to the video
-uv run subtitle transcribe movie.mkv --lang es        # force the language (default: auto-detect)
-uv run subtitle transcribe movie.mkv --model large-v3 # bigger model, slower, more accurate
+uv run subtitle transcribe movie.mkv                        # first track, language auto-detected
+uv run subtitle transcribe movie.mkv --lang es              # Spanish track, transcribed as Spanish
+uv run subtitle transcribe movie.mkv --track 1 --lang en    # this track, and it's English
+uv run subtitle transcribe movie.mkv --model large-v3       # bigger model, slower, more accurate
 ```
+
+Writes `movie.<lang>.srt` next to the video.
+
+**How the track is chosen:** `--lang` picks the first track whose language tag
+matches (`eng`, `spa`, …), then falls back to track titles (`"Español 5.1"`). If no
+track matches, it stops and lists the tracks. Pass `--track` (the **absolute stream
+index** shown by `tracks`; index 0 is usually video) to choose one yourself. This
+is the way to handle files whose tracks aren't tagged.
 
 The first run downloads the Whisper model (~500 MB for `small`) to a local cache.
 Output is currently one cue per Whisper segment — readable, but not yet shaped
@@ -53,7 +61,6 @@ to subtitle conventions.
 
 | Feature | Milestone |
 |---|---|
-| Pick the audio track by `--lang` (tag, then title) instead of only `--track` | M5 |
 | Proper cues: ≤42 chars/line, ≤2 lines, ≤6 s, split on pauses and sentence ends | M6 |
 | Frame-accurate word timings (wav2vec2 forced alignment) | M8 |
 | Batch (`*.mkv`), `--prompt` name hints, skip silence, filter hallucinations | M9 |
