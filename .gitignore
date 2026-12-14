@@ -10,3 +10,6 @@ media/
 *.mp4
 *.mov
 *.wav
+
+# Small, deliberately committed test media (see tests/fixtures/README.md)
+!tests/fixtures/*.mkv
