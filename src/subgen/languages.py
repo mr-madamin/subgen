@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from .audio import AudioTrack
 
 # Canonical language code is ISO 639-1 (code2), e.g. "en" — what --lang and
-# faster-whisper use. ffprobe tags (ISO 639-2, code3) and track titles are
+# faster-whisper use. ffprobe tags (ISO 639-2, code3s) and track titles are
 # normalized INTO code2 at the boundary.
 
 
@@ -15,23 +15,25 @@ class TrackError(Exception):
 @dataclass(frozen=True)
 class Language:
     code2: str
-    code3: str
+    code3s: tuple[str, ...]
     name: str
     keywords: tuple[str, ...] = ()
 
 
 LANGUAGES = [
-    Language("en", "eng", "English", ("english",)),
-    Language("es", "spa", "Spanish", ("español", "espanol", "spanish")),
-    Language("it", "ita", "Italian", ("italian",)),  # also matches "italiano"
-    Language("ru", "rus", "Russian", ("russian", "русский")),
+    Language("en", ("eng",), "English", ("english",)),
+    Language("es", ("spa",), "Spanish", ("español", "espanol", "spanish")),
+    Language("it", ("ita",), "Italian", ("italian",)),  # also matches "italiano"
+    Language("fr", ("fre", "fra"), "French", ("français", "francais", "french")),
+    Language("de", ("ger", "deu"), "German", ("deutsch", "german")),
+    Language("ru", ("rus",), "Russian", ("russian", "русский")),
 ]
 
 
 def normalize(code: str) -> str | None:
     c = code.strip().lower()
     for lang in LANGUAGES:
-        if c == lang.code2 or c == lang.code3:
+        if c == lang.code2 or c in lang.code3s:
             return lang.code2
     return None
 
