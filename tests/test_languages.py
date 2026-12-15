@@ -30,6 +30,10 @@ def test_normalize_italian():
     assert normalize("ita") == "it"
 
 
+def test_normalize_russian():
+    assert normalize("rus") == "ru"
+
+
 def test_match_title_uppercase_with_extra_text():
     assert match_title("ENGLISH (Director Cut)") == "en"
 
@@ -54,6 +58,11 @@ def test_match_title_decomposed_unicode():
 
 def test_match_title_italian():
     assert match_title("Italiano 5.1") == "it"
+
+
+def test_match_title_russian():
+    assert match_title("Russian 5.1") == "ru"
+    assert match_title("РУССКИЙ 5.1") == "ru"
 
 
 def test_keywords_are_nfc():
@@ -152,6 +161,10 @@ def test_pick_track_match_with_normalized_lang():
 
 
 def test_pick_track_italian_by_title():
-    # Same shape as the fixture: track 3 has no tag, only the title.
     tracks = [_track(1, "eng"), _track(2, "spa"), _track(3, None, "Italiano")]
     assert pick_track(tracks, "it") == tracks[2]
+
+
+def test_pick_track_russian_by_title():
+    tracks = [_track(1, None, "Русский"), _track(2, "eng"), _track(3, None, "Spanish")]
+    assert pick_track(tracks, "ru") == tracks[0]
