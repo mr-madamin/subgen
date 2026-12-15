@@ -24,6 +24,7 @@ LANGUAGES = [
     Language("en", "eng", "English", ("english",)),
     Language("es", "spa", "Spanish", ("español", "espanol", "spanish")),
     Language("it", "ita", "Italian", ("italian",)),  # also matches "italiano"
+    Language("ru", "rus", "Russian", ("russian", "русский")),
 ]
 
 
