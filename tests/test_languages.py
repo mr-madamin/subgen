@@ -15,7 +15,7 @@ from subgen.languages import (
 
 def test_language_rejects_string_code3s():
     with pytest.raises(TypeError, match="code3s"):
-        Language("xx", ("xxx"), "Test")
+        Language("xx", ("xxx"), "Test")  # type: ignore[arg-type]
 
 
 def test_normalize_three_letter_tag():
