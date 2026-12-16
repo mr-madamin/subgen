@@ -34,6 +34,16 @@ def test_normalize_russian():
     assert normalize("rus") == "ru"
 
 
+def test_normalize_french():
+    assert normalize("fra") == "fr"
+    assert normalize("fre") == "fr"
+
+
+def test_normalize_german():
+    assert normalize("ger") == "de"
+    assert normalize("deu") == "de"
+
+
 def test_match_title_uppercase_with_extra_text():
     assert match_title("ENGLISH (Director Cut)") == "en"
 
@@ -63,6 +73,12 @@ def test_match_title_italian():
 def test_match_title_russian():
     assert match_title("Russian 5.1") == "ru"
     assert match_title("РУССКИЙ 5.1") == "ru"
+
+
+def test_match_title_french():
+    assert match_title("Français 5.1") == "fr"
+    assert match_title("French 5.1") == "fr"
+    assert match_title("Francais") == "fr"
 
 
 def test_keywords_are_nfc():
@@ -168,3 +184,13 @@ def test_pick_track_italian_by_title():
 def test_pick_track_russian_by_title():
     tracks = [_track(1, None, "Русский"), _track(2, "eng"), _track(3, None, "Spanish")]
     assert pick_track(tracks, "ru") == tracks[0]
+
+
+def test_pick_track_french_by_title():
+    tracks = [_track(1, None, "Français"), _track(2, "rus")]
+    assert pick_track(tracks, "fr") == tracks[0]
+
+
+def test_pick_track_german_by_title():
+    tracks = [_track(1, None, "English"), _track(2, "spa"), _track(3, None, "Deutsch")]
+    assert pick_track(tracks, "de") == tracks[2]
