@@ -3,7 +3,19 @@ import unicodedata
 import pytest
 
 from subgen.audio import AudioTrack
-from subgen.languages import LANGUAGES, TrackError, match_title, normalize, pick_track
+from subgen.languages import (
+    LANGUAGES,
+    Language,
+    TrackError,
+    match_title,
+    normalize,
+    pick_track,
+)
+
+
+def test_language_rejects_string_code3s():
+    with pytest.raises(TypeError, match="code3s"):
+        Language("xx", ("xxx"), "Test")
 
 
 def test_normalize_three_letter_tag():
