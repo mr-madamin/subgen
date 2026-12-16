@@ -19,6 +19,10 @@ class Language:
     name: str
     keywords: tuple[str, ...] = ()
 
+    def __post_init__(self):
+        if not isinstance(self.code3s, tuple):
+            raise TypeError(f"{self.code2}: code3s must be a tuple")
+
 
 LANGUAGES = [
     Language("en", ("eng",), "English", ("english",)),
