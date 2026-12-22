@@ -1,4 +1,7 @@
+import pytest
+
 from subgen.audio import probe_tracks
+from subgen.languages import pick_track
 
 
 def test_probe_tracks_count(multilang):
@@ -15,7 +18,7 @@ def test_probe_tracks_languages(multilang):
     assert [t.language for t in tracks] == ["eng", "spa", None, "rus", "fre", "deu"]
 
 
-def test_probe_tracks_non_titles(multilang):
+def test_probe_tracks_titles(multilang):
     tracks = probe_tracks(multilang)
     assert [t.title for t in tracks] == [
         "Original",
@@ -25,3 +28,13 @@ def test_probe_tracks_non_titles(multilang):
         "Français",
         "Deutsch",
     ]
+
+
+@pytest.mark.parametrize(
+    "lang, expected",
+    [("en", 1), ("es", 2), ("it", 3), ("ru", 4), ("fra", 5), ("ger", 6)],
+)
+def test_pick_track_real_file(multilang, lang, expected):
+    tracks = probe_tracks(multilang)
+    track = pick_track(tracks, lang)
+    assert track.index == expected
