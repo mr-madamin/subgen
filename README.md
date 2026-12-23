@@ -49,7 +49,10 @@ Writes `movie.<lang>.srt` next to the video.
 
 **How the track is chosen:** `--lang` picks the first track whose language tag
 matches (`eng`, `spa`, …), then falls back to track titles (`"Español 5.1"`). If no
-track matches, it stops and lists the tracks. Pass `--track` (the **absolute stream
+track matches, it stops and lists the tracks. `--lang` currently knows English,
+Spanish, Italian, French, German and Russian, as 2- or 3-letter codes (`fr`, `fre`
+and `fra` all work). Without `--lang`, Whisper detects the language itself and
+isn't limited to that list. Pass `--track` (the **absolute stream
 index** shown by `tracks`; index 0 is usually video) to choose one yourself. This
 is the way to handle files whose tracks aren't tagged.
 
@@ -68,6 +71,18 @@ to subtitle conventions.
 
 Either way, finish with a manual pass in a subtitle editor (Subtitle Edit,
 Aegisub) to fix words and timings.
+
+## Tests
+
+```
+uv run pytest            # fast tests (under a second)
+uv run pytest -m slow    # also runs Whisper on the test fixture (~35 s)
+```
+
+The fast tests include probing and track selection on a small committed
+six-language video, `tests/fixtures/multilang.mkv`. See
+[tests/fixtures/README.md](tests/fixtures/README.md) for what's in it and how
+it's built.
 
 ## Notes
 
