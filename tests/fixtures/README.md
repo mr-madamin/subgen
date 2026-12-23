@@ -25,6 +25,25 @@ wording varies between models and versions (`vales` → `veils`, `облако` 
 `облакар`), so tests should assert the detected language and at most one robust
 word per track, never a full line.
 
+### Tests that use it
+
+Tests get the path through the `multilang` fixture in `tests/conftest.py` (just name
+it as a test parameter; don't import it). The tests live in `tests/test_fixture_media.py`:
+
+| Test | What it checks | Speed |
+|---|---|---|
+| `test_probe_tracks_*` | ffprobe sees 6 tracks with the indices, tags and titles above | fast |
+| `test_pick_track_real_file` | `--lang` picks the right track (no `--lang` → track 1), incl. `it` by title and `fra`/`ger` across B/T codes | fast |
+| `test_extract_audio_real_file` | extracting a non-default track gives a 16 kHz mono PCM WAV | fast |
+| `test_transcribe_cues` | Whisper auto-detects each track's language, hears one robust word (`cloud`, `nube`, `nuvola`, `холмами`, `nuage`, `wolke`), and every cue's timing sits inside the clip | slow (~35 s) |
+
+The Whisper tests are marked `slow` and skipped by default:
+
+```
+uv run pytest            # fast tests only
+uv run pytest -m slow    # just the Whisper tests (downloads the small model on first run)
+```
+
 ### Provenance and licensing
 
 - **Video:** filmed by the repo author. Location and device metadata removed.
