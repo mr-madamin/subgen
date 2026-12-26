@@ -23,7 +23,7 @@ def test_strips_whisper_leading_space():
     assert cue.text == "The water"
 
 
-def test_empty_segments_gives_empty_list():
+def test_empty_segments_gives_no_cues():
     assert _segments_to_cues([]) == []
 
 
@@ -39,3 +39,16 @@ def test_flattens_words_across_segments_in_order():
         Word(0.5, 1.0, " there"),
         Word(2.0, 2.5, " Bye"),
     ]
+
+
+def test_empty_segments_gives_no_words():
+    assert _segments_to_words([]) == []
+
+
+def test_skips_segments_with_no_words():
+    segs = [
+        _seg(0.0, 0.5, " Hi", [_word(0.0, 0.5, " Hi")]),
+        _seg(1.0, 1.5, " ..."),
+        _seg(2.0, 2.5, " Bye", [_word(2.0, 2.5, " Bye")]),
+    ]
+    assert _segments_to_words(segs) == [Word(0.0, 0.5, " Hi"), Word(2.0, 2.5, " Bye")]
